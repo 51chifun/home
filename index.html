@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<meta name="referrer" content="strict-origin-when-cross-origin" />
+	<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />
+	<title>51chifun - 个人主页</title>
+	<meta name="description" content="51chifun，个人主页。" />
+	<meta name="keywords" content="51chifun,个人主页" />
+	<link rel="icon" href="assets/favicon.ico" type="image/x-icon" />
+	<link rel="preload" href="assets/css/images/bg.avif" as="image" type="image/avif" fetchpriority="high" />
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&display=swap" rel="stylesheet" />
+	<link
+		rel="stylesheet"
+		href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+		integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg=="
+		crossorigin="anonymous"
+		referrerpolicy="no-referrer"
+	/>
+	<link rel="stylesheet" href="assets/css/main.css" />
+	<noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
+</head>
+
+<body>
+	<div id="wrapper">
+		<div id="bg" aria-hidden="true"></div>
+		<div id="overlay" aria-hidden="true"></div>
+		<main id="main">
+			<header id="header">
+				<h1 lang="en">51chifun.</h1>
+				<p class="tagline">
+					<span aria-hidden="true">&bull;</span>
+					<span>我的个人主页</span>
+					<span aria-hidden="true">&bull;</span>
+					<span>建议收藏</span>
+					<span aria-hidden="true">&bull;</span>
+					<span>一个初中生</span>
+					<span aria-hidden="true">&bull;</span>
+				</p>
+				<nav aria-label="站点与社交链接">
+					<ul class="nav-list">
+						<li class="nav-item">
+							<a
+								href="https://blog.51chifun.de/"
+								target="_blank"
+								rel="noopener"
+								class="nav-action"
+								aria-describedby="tip-blog"
+							>
+								<i class="fa-solid fa-blog" aria-hidden="true"></i>
+								<span class="visually-hidden">博客</span>
+							</a>
+							<span id="tip-blog" role="tooltip" class="nav-tooltip" lang="en">Blog</span>
+						</li>
+						<li class="nav-item">
+							<a
+								href="https://github.com/51chifun"
+								target="_blank"
+								rel="noopener"
+								class="nav-action"
+							>
+								<i class="fa-brands fa-github" aria-hidden="true"></i>
+								<span class="visually-hidden" lang="en">GitHub</span>
+							</a>
+							<span class="nav-tooltip" aria-hidden="true" lang="en">GitHub</span>
+						</li>
+						<li class="nav-item">
+							<a
+								href="mailto:blog51chifun@icloud.com"
+								class="nav-action"
+							>
+								<i class="fa-solid fa-envelope" aria-hidden="true"></i>
+								<span class="visually-hidden" lang="en">Email</span>
+							</a>
+							<span class="nav-tooltip" aria-hidden="true" lang="en">Email</span>
+						</li>
+						<li class="nav-item">
+							<button
+								type="button"
+								id="btn-about"
+								class="nav-action"
+								aria-describedby="tip-about"
+							>
+								<i class="fa-solid fa-info" aria-hidden="true"></i>
+								<span class="visually-hidden">关于</span>
+							</button>
+							<span id="tip-about" role="tooltip" class="nav-tooltip" lang="en">About</span>
+						</li>
+					</ul>
+				</nav>
+			</header>
+		</main>
+	</div>
+
+	<dialog id="about-modal" class="about-dialog" aria-labelledby="about-title">
+		<div class="glass-card">
+			<button
+				type="button"
+				class="glass-close-btn"
+				id="modal-close-btn"
+				aria-label="关闭关于弹窗"
+				autofocus
+			>
+				<i class="fa-solid fa-xmark" aria-hidden="true"></i>
+			</button>
+			<div class="glass-card-header">
+				<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+				<h1 id="about-title" lang="en">About</h1>
+			</div>
+			<div class="glass-card-body">
+				<span class="glass-badge" lang="en">51chifun</span>
+				<p>欢迎来到我的个人主页！</p>
+				<p>持续记录学习、编程与日常折腾。</p>
+				<p class="about-slogan">灵感即落笔，有趣即折腾。</p>
+				<p class="about-sub">此为个人网站，想到什么就写什么，什么有趣就折腾什么。不设限，随心记录与折腾。</p>
+				<p class="about-email">Email：<a href="mailto:51chifun@icloud.com">51chifun@icloud.com</a></p>
+				<a class="notbyai-badge" href="https://notbyai.fyi/app/51chifun/" target="_blank" rel="noopener">
+					<img src="assets/css/images/Not-By-AI-Badge-white.svg" alt="Not By AI" width="131" height="42" loading="lazy" />
+				</a>
+				<p class="about-hint">点击右上角关闭按钮、按 Esc 键或点击外部遮罩即可关闭此卡片。</p>
+			</div>
+		</div>
+	</dialog>
+
+	<script type="module">
+		const wrapper = document.getElementById('wrapper');
+		const dialog = document.getElementById('about-modal');
+		const card = dialog?.querySelector('.glass-card');
+		const openBtn = document.getElementById('btn-about');
+		const closeBtn = document.getElementById('modal-close-btn');
+
+		/* WCAG 1.4.13: Allow dismissing hover/focus tooltips with Escape */
+		for (const item of document.querySelectorAll('.nav-item')) {
+			const resetDismiss = () => item.removeAttribute('data-tip-dismissed');
+			item.addEventListener('pointerleave', resetDismiss);
+			item.addEventListener('focusout', resetDismiss);
+		}
+
+		document.addEventListener('keydown', (event) => {
+			if (event.key !== 'Escape' || dialog?.hasAttribute('open')) return;
+			for (const item of document.querySelectorAll('.nav-item:hover, .nav-item:focus-within')) {
+				item.setAttribute('data-tip-dismissed', '');
+			}
+		});
+
+		if (dialog instanceof HTMLElement && card instanceof HTMLElement) {
+			const hasNativeModal = typeof dialog.showModal === 'function';
+			let isClosing = false;
+			let pressedOutside = false;
+
+			const isOutsideCard = (event) => {
+				const rect = card.getBoundingClientRect();
+				return (
+					event.clientX < rect.left ||
+					event.clientX > rect.right ||
+					event.clientY < rect.top ||
+					event.clientY > rect.bottom
+				);
+			};
+
+			const openDialog = () => {
+				if (dialog.hasAttribute('open')) return;
+				isClosing = false;
+				if (hasNativeModal) {
+					dialog.showModal();
+				} else {
+					dialog.setAttribute('open', '');
+					dialog.setAttribute('role', 'dialog');
+					dialog.setAttribute('aria-modal', 'true');
+					wrapper?.setAttribute('inert', '');
+					closeBtn?.focus();
+				}
+				void card.offsetWidth;
+				dialog.setAttribute('data-visible', '');
+			};
+
+			const closeDialog = async () => {
+				if (!dialog.hasAttribute('open') || isClosing) return;
+				isClosing = true;
+				dialog.removeAttribute('data-visible');
+
+				const animations = typeof dialog.getAnimations === 'function'
+					? dialog.getAnimations({ subtree: true })
+					: [];
+				if (animations.length > 0) {
+					await Promise.race([
+						Promise.allSettled(animations.map((anim) => anim.finished)),
+						new Promise((resolve) => setTimeout(resolve, 350)),
+					]);
+				}
+
+				if (hasNativeModal) {
+					dialog.close();
+					dialog.returnValue = '';
+				} else {
+					dialog.removeAttribute('open');
+					wrapper?.removeAttribute('inert');
+					openBtn?.focus();
+				}
+				isClosing = false;
+			};
+
+			openBtn?.addEventListener('click', openDialog);
+			closeBtn?.addEventListener('click', closeDialog);
+
+			dialog.addEventListener('cancel', (event) => {
+				if (event.cancelable) {
+					event.preventDefault();
+					closeDialog();
+				} else {
+					dialog.removeAttribute('data-visible');
+				}
+			});
+
+			dialog.addEventListener('close', () => {
+				dialog.removeAttribute('data-visible');
+				if ('returnValue' in dialog) dialog.returnValue = '';
+				isClosing = false;
+			});
+
+			if (!hasNativeModal) {
+				document.addEventListener('keydown', (event) => {
+					if (event.key === 'Escape' && dialog.hasAttribute('open')) {
+						closeDialog();
+					}
+				});
+			}
+
+			dialog.addEventListener('pointerdown', (event) => {
+				pressedOutside = event.target === dialog && isOutsideCard(event);
+			});
+
+			dialog.addEventListener('pointerup', (event) => {
+				if (pressedOutside && event.target === dialog && isOutsideCard(event)) {
+					closeDialog();
+				}
+				pressedOutside = false;
+			});
+		}
+	</script>
+</body>
+
+</html>

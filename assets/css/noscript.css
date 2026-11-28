@@ -1,0 +1,8 @@
+#wrapper,
+#overlay,
+#header,
+.nav-item {
+	animation: none !important;
+	opacity: 1 !important;
+	transform: none !important;
+}
