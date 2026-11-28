@@ -63,10 +63,6 @@
 	var pressedOutside = false;
 	var lastFocused = null;
 	var closeTimer = null;
-	var isTouchDevice =
-		(typeof window.matchMedia === 'function' &&
-			window.matchMedia('(pointer: coarse), (hover: none)').matches) ||
-		'ontouchstart' in window;
 
 	function isOutsideCard(coords) {
 		var rect = card.getBoundingClientRect();
@@ -129,9 +125,7 @@
 			} catch (err) {}
 		}
 
-		if (!isTouchDevice) {
-			void card.offsetWidth;
-		}
+		void card.offsetWidth;
 		dialog.setAttribute('data-visible', '');
 
 		if (closeBtn && typeof closeBtn.focus === 'function') {
@@ -170,12 +164,8 @@
 	function closeDialog(e) {
 		if (e) e.preventDefault();
 		if (!dialog.hasAttribute('open') || isClosing) return;
-		dialog.removeAttribute('data-visible');
-		if (isTouchDevice) {
-			finishClose();
-			return;
-		}
 		isClosing = true;
+		dialog.removeAttribute('data-visible');
 		closeTimer = setTimeout(finishClose, 260);
 	}
 

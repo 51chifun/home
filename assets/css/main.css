@@ -406,8 +406,10 @@ html.modal-open #bg {
 }
 
 @media (pointer: coarse), (hover: none) {
-	.nav-action {
-		transition: none;
+	.nav-action,
+	.nav-action:hover,
+	.nav-action:active {
+		transform: none !important;
 	}
 }
 
@@ -549,7 +551,6 @@ html.modal-open #bg {
 	isolation: isolate;
 	max-height: calc(100vh - 2rem);
 	max-height: calc(100dvh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-	min-height: 22.5rem;
 	opacity: 0;
 	overflow: hidden;
 	padding: 1.5rem 1.15rem;
@@ -563,7 +564,7 @@ html.modal-open #bg {
 	max-width: calc(100dvw - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
 }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
 	.glass-card {
 		transform: scale(0.92) translateY(0.75rem);
 	}
@@ -572,18 +573,6 @@ html.modal-open #bg {
 @media (prefers-reduced-motion: reduce) {
 	.glass-card {
 		transition-duration: 0.1s;
-	}
-}
-
-/* Mobile / touch: show backdrop overlay and card immediately without scale bounce or fade lag */
-@media (pointer: coarse), (hover: none) {
-	.about-dialog,
-	.about-dialog::backdrop,
-	.glass-card,
-	.glass-close-btn,
-	html.kernel-legacy .about-dialog[open] {
-		transform: none !important;
-		transition: none !important;
 	}
 }
 
@@ -629,7 +618,7 @@ html.modal-open #bg {
 	opacity: 1;
 }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
 	.about-dialog[data-visible] .glass-card {
 		transform: scale(1) translateY(0);
 	}
@@ -699,8 +688,8 @@ html.modal-open #bg {
 }
 
 .glass-card-header i {
-	color: var(--color-accent-strong);
-	font-size: 1.1rem;
+	color: var(--color-accent);
+	font-size: 1.15rem;
 	margin-right: 0.5rem;
 }
 
@@ -797,16 +786,10 @@ html.modal-open #bg {
 .notbyai-badge {
 	display: inline-block;
 	line-height: 0;
-	margin-top: 0.75rem;
-	opacity: 0.9;
-	text-decoration: none;
-	transition:
-		opacity 0.25s ease,
-		transform 0.2s ease;
-}
-
-.notbyai-badge:hover {
+	margin-top: 0.85rem;
 	opacity: 1;
+	text-decoration: none;
+	transition: transform 0.2s ease;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -819,12 +802,6 @@ html.modal-open #bg {
 	border-radius: 0.25rem;
 	height: auto;
 	width: 6.875rem;
-}
-
-.about-hint {
-	font-size: 0.88em;
-	margin-top: 0.85rem;
-	opacity: 0.78;
 }
 
 /* 7. Engine-Specific Progressive Enhancements */
@@ -888,17 +865,9 @@ html.kernel-legacy #wrapper[aria-hidden="true"] {
 		transition-behavior: allow-discrete;
 	}
 
-	@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+	@media (prefers-reduced-motion: no-preference) {
 		html.chrome-discrete-overlay .about-dialog {
 			transform: scale(0.92) translateY(0.75rem);
-		}
-	}
-
-	@media (pointer: coarse), (hover: none) {
-		html.chrome-discrete-overlay .about-dialog,
-		html.chrome-discrete-overlay .about-dialog::backdrop {
-			transform: none !important;
-			transition: none !important;
 		}
 	}
 
@@ -996,7 +965,7 @@ html.kernel-legacy #wrapper[aria-hidden="true"] {
 	}
 }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
 	@starting-style {
 		html.chrome-discrete-overlay .about-dialog[open] {
 			transform: scale(0.92) translateY(0.75rem);
