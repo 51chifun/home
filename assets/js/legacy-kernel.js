@@ -31,8 +31,21 @@
 	var openBtn = document.getElementById('btn-about');
 	var closeBtn = document.getElementById('modal-close-btn');
 
-	/* 1. Desktop & Keyboard Tooltip Support for Older Kernels (including pre-:focus-within) */
+	/* 1. Desktop, Keyboard & Non-iOS Mobile Touch Tooltip Support */
 	var navItems = document.querySelectorAll('.nav-item');
+	var touchTipTimer = null;
+
+	function hideTouchTips() {
+		if (touchTipTimer) {
+			clearTimeout(touchTipTimer);
+			touchTipTimer = null;
+		}
+		for (var m = 0; m < navItems.length; m++) {
+			navItems[m].removeAttribute('data-tip-touch');
+			navItems[m].setAttribute('data-tip-dismissed', '');
+		}
+	}
+
 	for (var i = 0; i < navItems.length; i++) {
 		(function (item) {
 			var resetDismiss = function () {
@@ -54,8 +67,43 @@
 				},
 				false
 			);
+			item.addEventListener(
+				'touchstart',
+				function () {
+					if (touchTipTimer) clearTimeout(touchTipTimer);
+					for (var n = 0; n < navItems.length; n++) {
+						if (navItems[n] !== item) {
+							navItems[n].removeAttribute('data-tip-touch');
+							navItems[n].setAttribute('data-tip-dismissed', '');
+						}
+					}
+					item.removeAttribute('data-tip-dismissed');
+					item.setAttribute('data-tip-touch', '');
+					touchTipTimer = setTimeout(function () {
+						item.removeAttribute('data-tip-touch');
+					}, 1600);
+				},
+				false
+			);
 		})(navItems[i]);
 	}
+
+	document.addEventListener(
+		'touchstart',
+		function (e) {
+			var t = e.target;
+			var insideNav = false;
+			while (t && t !== document) {
+				if (t.classList && t.classList.contains('nav-item')) {
+					insideNav = true;
+					break;
+				}
+				t = t.parentNode;
+			}
+			if (!insideNav) hideTouchTips();
+		},
+		false
+	);
 
 	if (!dialog || !card) return;
 
@@ -113,6 +161,7 @@
 		isClosing = false;
 		lastFocused = document.activeElement;
 
+		hideTouchTips();
 		if (root.classList) root.classList.add('modal-open');
 		dialog.setAttribute('open', '');
 		dialog.setAttribute('role', 'dialog');

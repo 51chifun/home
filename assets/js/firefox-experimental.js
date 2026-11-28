@@ -29,12 +29,55 @@
 	blogLink?.addEventListener('pointerenter', triggerGeckoPrefetch, { once: true, passive: true });
 	blogLink?.addEventListener('focus', triggerGeckoPrefetch, { once: true, passive: true });
 
-	/* 2. WCAG 1.4.13 Compliant Hover & Keyboard Tooltips (sub-pixel identical to Chrome) */
-	for (const item of document.querySelectorAll('.nav-item')) {
+	/* 2. WCAG 1.4.13 Compliant Hover, Keyboard & Android Touch Tooltips */
+	const navItems = document.querySelectorAll('.nav-item');
+	let touchTipTimer = null;
+
+	const hideTouchTips = () => {
+		if (touchTipTimer) {
+			clearTimeout(touchTipTimer);
+			touchTipTimer = null;
+		}
+		for (const item of navItems) {
+			item.removeAttribute('data-tip-touch');
+			item.setAttribute('data-tip-dismissed', '');
+		}
+	};
+
+	for (const item of navItems) {
 		const resetDismiss = () => item.removeAttribute('data-tip-dismissed');
 		item.addEventListener('pointerleave', resetDismiss);
 		item.addEventListener('focusout', resetDismiss);
+		item.addEventListener(
+			'touchstart',
+			() => {
+				if (touchTipTimer) clearTimeout(touchTipTimer);
+				for (const other of navItems) {
+					if (other !== item) {
+						other.removeAttribute('data-tip-touch');
+						other.setAttribute('data-tip-dismissed', '');
+					}
+				}
+				item.removeAttribute('data-tip-dismissed');
+				item.setAttribute('data-tip-touch', '');
+				touchTipTimer = setTimeout(() => {
+					item.removeAttribute('data-tip-touch');
+				}, 1600);
+			},
+			{ passive: true },
+		);
 	}
+
+	document.addEventListener(
+		'touchstart',
+		(event) => {
+			const target = event.target instanceof Element ? event.target : null;
+			if (!target || !target.closest('.nav-item')) {
+				hideTouchTips();
+			}
+		},
+		{ passive: true },
+	);
 
 	document.addEventListener('keydown', (event) => {
 		const dialog = document.getElementById('about-modal');
@@ -80,6 +123,7 @@
 	};
 
 	const syncVisibleOnOpen = () => {
+		hideTouchTips();
 		void card.offsetWidth;
 		dialog.setAttribute('data-visible', '');
 	};

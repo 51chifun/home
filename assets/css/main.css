@@ -462,10 +462,24 @@ html.modal-open #bg {
 	top: 100%;
 }
 
+/* Desktop hover (including macOS Safari) */
 @media (hover: hover) and (pointer: fine) {
 	html:not(.chrome-native-interest) .nav-item:hover:not([data-tip-dismissed]) .nav-tooltip {
 		opacity: 1;
 		pointer-events: auto;
+		transform: translate3d(-50%, 0, 0);
+		visibility: visible;
+	}
+}
+
+/* Non-iOS mobile touch browsers (Android Blink / Gecko / legacy kernels):
+   show tooltip on touch/active/hover while keeping pointer-events: none so taps never get intercepted */
+@media (pointer: coarse), (hover: none) {
+	html:not(.chrome-native-interest):not(.engine-webkit) .nav-item:hover:not([data-tip-dismissed]) .nav-tooltip,
+	html:not(.chrome-native-interest):not(.engine-webkit) .nav-item:active:not([data-tip-dismissed]) .nav-tooltip,
+	html:not(.chrome-native-interest):not(.engine-webkit) .nav-item[data-tip-touch]:not([data-tip-dismissed]) .nav-tooltip {
+		opacity: 1;
+		pointer-events: none;
 		transform: translate3d(-50%, 0, 0);
 		visibility: visible;
 	}

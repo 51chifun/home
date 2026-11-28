@@ -45,11 +45,15 @@
 	}
 
 	/* 3. Chrome Experimental: Interest Invokers (interestfor + popover="hint") + CSS Anchor Positioning
-	      Upgrades tooltips only when BOTH are natively implemented in Chromium */
+	      Upgrades tooltips on desktop fine-pointer Chromium where native hover interest is supported */
+	const isFineHover = Boolean(window.matchMedia?.('(hover: hover) and (pointer: fine)').matches);
 	const supportsNativeInterest =
+		isFineHover &&
 		typeof HTMLButtonElement !== 'undefined' &&
 		'interestForElement' in HTMLButtonElement.prototype &&
 		window.CSS?.supports?.('position-area: block-start');
+
+	let hideTouchTips = () => {};
 
 	if (supportsNativeInterest) {
 		const probe = document.createElement('div');
@@ -68,12 +72,54 @@
 			});
 		}
 	} else {
-		/* Standard WCAG 1.4.13 Escape dismissal for CSS-positioned tooltips */
-		for (const item of document.querySelectorAll('.nav-item')) {
+		const navItems = document.querySelectorAll('.nav-item');
+		let touchTipTimer = null;
+
+		hideTouchTips = () => {
+			if (touchTipTimer) {
+				clearTimeout(touchTipTimer);
+				touchTipTimer = null;
+			}
+			for (const item of navItems) {
+				item.removeAttribute('data-tip-touch');
+				item.setAttribute('data-tip-dismissed', '');
+			}
+		};
+
+		for (const item of navItems) {
 			const resetDismiss = () => item.removeAttribute('data-tip-dismissed');
 			item.addEventListener('pointerleave', resetDismiss);
 			item.addEventListener('focusout', resetDismiss);
+			item.addEventListener(
+				'touchstart',
+				() => {
+					if (touchTipTimer) clearTimeout(touchTipTimer);
+					for (const other of navItems) {
+						if (other !== item) {
+							other.removeAttribute('data-tip-touch');
+							other.setAttribute('data-tip-dismissed', '');
+						}
+					}
+					item.removeAttribute('data-tip-dismissed');
+					item.setAttribute('data-tip-touch', '');
+					touchTipTimer = setTimeout(() => {
+						item.removeAttribute('data-tip-touch');
+					}, 1600);
+				},
+				{ passive: true },
+			);
 		}
+
+		document.addEventListener(
+			'touchstart',
+			(event) => {
+				const target = event.target instanceof Element ? event.target : null;
+				if (!target || !target.closest('.nav-item')) {
+					hideTouchTips();
+				}
+			},
+			{ passive: true },
+		);
 
 		document.addEventListener('keydown', (event) => {
 			const dialog = document.getElementById('about-modal');
@@ -169,6 +215,10 @@
 		dialog.returnValue = '';
 		isClosing = false;
 	};
+
+	openBtn?.addEventListener('click', () => {
+		hideTouchTips();
+	});
 
 	if (!supportsInvokers) {
 		openBtn?.addEventListener('click', openDialog);
