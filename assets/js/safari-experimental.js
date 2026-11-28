@@ -77,8 +77,12 @@
 		);
 	};
 
+	const isTouchDevice = window.matchMedia?.('(pointer: coarse), (hover: none)').matches ?? false;
+
 	const syncVisibleOnOpen = () => {
-		void card.offsetWidth;
+		if (!isTouchDevice) {
+			void card.offsetWidth;
+		}
 		dialog.setAttribute('data-visible', '');
 		setSafariBarTint(true);
 	};

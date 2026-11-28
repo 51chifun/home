@@ -4,6 +4,11 @@
 <head>
 	<meta charset="utf-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+	<meta name="color-scheme" content="only light" />
+	<meta name="supported-color-schemes" content="light" />
+	<meta name="nightmode" content="disable" />
+	<meta name="wap-font-scale" content="no" />
+	<meta name="format-detection" content="telephone=no, email=no" />
 	<meta name="theme-color" content="#348cb2" />
 	<meta name="mobile-web-app-capable" content="yes" />
 	<meta name="apple-mobile-web-app-capable" content="yes" />
@@ -126,73 +131,10 @@
 		</div>
 	</dialog>
 
-	<!-- Browser & Capability Dispatcher:
-	     Detects legacy vs modern Firefox/Gecko vs modern Chrome/Chromium and loads only the matching bundle -->
-	<script type="module">
-		function loadBundle(modulePath) {
-			if (window.location.protocol !== 'file:') {
-				import(modulePath).catch(() => {
-					const s = document.createElement('script');
-					s.src = modulePath;
-					s.defer = true;
-					document.head.appendChild(s);
-				});
-			} else {
-				const s = document.createElement('script');
-				s.src = modulePath;
-				s.defer = true;
-				document.head.appendChild(s);
-			}
-		}
-
-		const isLegacyBrowser =
-			typeof HTMLDialogElement === 'undefined' ||
-			typeof HTMLDialogElement.prototype.showModal !== 'function' ||
-			typeof Element.prototype.getAnimations !== 'function' ||
-			!('inert' in HTMLElement.prototype) ||
-			!window.CSS?.supports?.('selector(:has(*))');
-
-		if (isLegacyBrowser) {
-			document.documentElement.dataset.runtime = 'legacy';
-			loadBundle('./assets/js/legacy-fallback.js');
-		} else {
-			const ua = navigator.userAgent || '';
-			const uaBrands = navigator.userAgentData?.brands ?? [];
-			/* -webkit-touch-callout is exclusive to iOS/iPadOS WebKit (all iOS browsers use WebKit) */
-			const isIOSWebKit = Boolean(window.CSS?.supports?.('-webkit-touch-callout: none'));
-			const isGecko =
-				!isIOSWebKit &&
-				(Boolean(window.CSS?.supports?.('-moz-appearance: none')) ||
-					(/Firefox|Gecko\//i.test(ua) && !/like Gecko/i.test(ua)));
-			const isChromium =
-				!isIOSWebKit &&
-				!isGecko &&
-				(uaBrands.some((b) => /Chrom(e|ium)|Google Chrome|Microsoft Edge/i.test(b.brand)) ||
-					'chrome' in window);
-			const isSafariWebKit =
-				isIOSWebKit ||
-				(!isGecko &&
-					!isChromium &&
-					/Safari/i.test(ua) &&
-					/Apple/i.test(navigator.vendor || ''));
-
-			if (isGecko) {
-				document.documentElement.dataset.runtime = 'firefox';
-				loadBundle('./assets/js/firefox-experimental.js');
-			} else if (isChromium) {
-				document.documentElement.dataset.runtime = 'chrome';
-				loadBundle('./assets/js/chrome-experimental.js');
-			} else if (isSafariWebKit) {
-				document.documentElement.dataset.runtime = 'safari';
-				loadBundle('./assets/js/safari-experimental.js');
-			} else {
-				document.documentElement.dataset.runtime = 'modern';
-				loadBundle('./assets/js/safari-experimental.js');
-			}
-		}
-	</script>
-	<!-- Pre-ES6 / nomodule browsers automatically fall back to the ES5 legacy script -->
-	<script nomodule defer src="assets/js/legacy-fallback.js"></script>
+	<!-- Kernel-Version Dispatcher:
+	     Detects rendering engine family (Blink / Gecko / WebKit) and kernel version,
+	     loading the matching modern module or legacy-kernel fallback uniformly on PC & mobile. -->
+	<script defer src="assets/js/kernel-loader.js"></script>
 </body>
 
 </html>
