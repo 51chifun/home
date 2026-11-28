@@ -6,6 +6,9 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 	<meta name="color-scheme" content="only light" />
 	<meta name="theme-color" content="#348cb2" />
+	<meta name="mobile-web-app-capable" content="yes" />
+	<meta name="apple-mobile-web-app-capable" content="yes" />
+	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 	<meta name="referrer" content="strict-origin-when-cross-origin" />
 	<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />
 	<title>51chifun - 个人主页</title>
@@ -31,58 +34,35 @@
 			<header id="header">
 				<h1 lang="en">51chifun.</h1>
 				<p class="tagline">
-					<span aria-hidden="true">&bull;</span>
-					<span>我的个人主页</span>
-					<span aria-hidden="true">&bull;</span>
-					<span>建议收藏</span>
-					<span aria-hidden="true">&bull;</span>
-					<span>一个初中生</span>
-					<span aria-hidden="true">&bull;</span>
+					<span aria-hidden="true">&bull;</span><span>我的个人主页</span>
+					<span aria-hidden="true">&bull;</span><span>建议收藏</span>
+					<span aria-hidden="true">&bull;</span><span>一个初中生</span><span aria-hidden="true">&bull;</span>
 				</p>
 				<nav aria-label="站点与社交链接">
 					<ul class="nav-list">
 						<li class="nav-item">
-							<a
-								href="https://blog.51chifun.de/"
-								target="_blank"
-								rel="noopener"
-								class="nav-action"
-								aria-describedby="tip-blog"
-							>
+							<a href="https://blog.51chifun.de/" target="_blank" rel="noopener" class="nav-action" aria-describedby="tip-blog">
 								<i class="fa-solid fa-blog" aria-hidden="true"></i>
 								<span class="visually-hidden">博客</span>
 							</a>
 							<span id="tip-blog" role="tooltip" class="nav-tooltip" lang="en">Blog</span>
 						</li>
 						<li class="nav-item">
-							<a
-								href="https://github.com/51chifun"
-								target="_blank"
-								rel="noopener"
-								class="nav-action"
-							>
+							<a href="https://github.com/51chifun" target="_blank" rel="noopener" class="nav-action">
 								<i class="fa-brands fa-github" aria-hidden="true"></i>
 								<span class="visually-hidden" lang="en">GitHub</span>
 							</a>
 							<span class="nav-tooltip" aria-hidden="true" lang="en">GitHub</span>
 						</li>
 						<li class="nav-item">
-							<a
-								href="mailto:admin@51chifun.de"
-								class="nav-action"
-							>
+							<a href="mailto:admin@51chifun.de" class="nav-action">
 								<i class="fa-solid fa-envelope" aria-hidden="true"></i>
 								<span class="visually-hidden" lang="en">Email</span>
 							</a>
 							<span class="nav-tooltip" aria-hidden="true" lang="en">Email</span>
 						</li>
 						<li class="nav-item">
-							<button
-								type="button"
-								id="btn-about"
-								class="nav-action"
-								aria-describedby="tip-about"
-							>
+							<button type="button" id="btn-about" class="nav-action" aria-describedby="tip-about">
 								<i class="fa-solid fa-info" aria-hidden="true"></i>
 								<span class="visually-hidden">关于</span>
 							</button>
@@ -96,13 +76,7 @@
 
 	<dialog id="about-modal" class="about-dialog" aria-labelledby="about-title">
 		<div class="glass-card">
-			<button
-				type="button"
-				class="glass-close-btn"
-				id="modal-close-btn"
-				aria-label="关闭关于弹窗"
-				autofocus
-			>
+			<button type="button" class="glass-close-btn" id="modal-close-btn" aria-label="关闭关于弹窗" autofocus>
 				<i class="fa-solid fa-xmark" aria-hidden="true"></i>
 			</button>
 			<div class="glass-card-header">

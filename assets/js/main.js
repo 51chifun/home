@@ -1,42 +1,31 @@
 const dialog = document.getElementById('about-modal');
 const card = dialog?.querySelector('.glass-card');
 const cardBody = dialog?.querySelector('.glass-card-body');
-const openBtn = document.getElementById('btn-about');
-const closeBtn = document.getElementById('modal-close-btn');
+const themeMeta = document.querySelector('meta[name="theme-color"]');
 const navItems = document.querySelectorAll('.nav-item');
 
-/* Enable instant :active feedback on mobile touch screens */
-document.addEventListener('touchstart', () => {}, { passive: true });
+const setBarTint = (dimmed) => themeMeta?.setAttribute('content', dimmed ? '#256580' : '#348cb2');
 
-/* 1. Hover, Keyboard & Mobile Touch Tooltips */
-let touchTipTimer = null;
+/* 1. Tooltips (Hover / Keyboard / Mobile Touch) */
+let tipTimer = null;
 
-const hideTouchTips = () => {
-	if (touchTipTimer) {
-		clearTimeout(touchTipTimer);
-		touchTipTimer = null;
-	}
-	for (const item of navItems) {
-		item.removeAttribute('data-tip-touch');
-	}
+const clearTouchTips = () => {
+	clearTimeout(tipTimer);
+	tipTimer = null;
+	for (const item of navItems) item.removeAttribute('data-tip-touch');
 };
 
 for (const item of navItems) {
-	const resetDismiss = () => item.removeAttribute('data-tip-dismissed');
-	item.addEventListener('pointerleave', resetDismiss);
-	item.addEventListener('focusout', resetDismiss);
+	const reset = () => item.removeAttribute('data-tip-dismissed');
+	item.addEventListener('pointerleave', reset);
+	item.addEventListener('focusout', reset);
 	item.addEventListener(
 		'touchstart',
 		() => {
-			if (touchTipTimer) clearTimeout(touchTipTimer);
-			for (const other of navItems) {
-				if (other !== item) other.removeAttribute('data-tip-touch');
-			}
-			item.removeAttribute('data-tip-dismissed');
+			clearTouchTips();
+			reset();
 			item.setAttribute('data-tip-touch', '');
-			touchTipTimer = setTimeout(() => {
-				item.removeAttribute('data-tip-touch');
-			}, 1500);
+			tipTimer = setTimeout(() => item.removeAttribute('data-tip-touch'), 1500);
 		},
 		{ passive: true },
 	);
@@ -44,107 +33,100 @@ for (const item of navItems) {
 
 document.addEventListener(
 	'touchstart',
-	(event) => {
-		if (!(event.target instanceof Element) || !event.target.closest('.nav-item')) {
-			hideTouchTips();
-		}
+	(e) => {
+		if (!(e.target instanceof Element && e.target.closest('.nav-item'))) clearTouchTips();
 	},
 	{ passive: true },
 );
 
-document.addEventListener('keydown', (event) => {
-	if (event.key !== 'Escape' || dialog?.open) return;
-	hideTouchTips();
+document.addEventListener('keydown', (e) => {
+	if (e.key !== 'Escape' || dialog?.open) return;
+	clearTouchTips();
 	for (const item of document.querySelectorAll('.nav-item:hover, .nav-item:focus-within')) {
 		item.setAttribute('data-tip-dismissed', '');
 	}
 });
 
-/* 2. Native <dialog> Modal with Web Animations API Transitions */
+/* 2. About Modal Dialog */
 if (dialog instanceof HTMLDialogElement && card instanceof HTMLElement) {
-	let isClosing = false;
+	let closing = false;
 	let pressedOutside = false;
 
-	const isOutsideCard = (event) => {
-		const rect = card.getBoundingClientRect();
-		return (
-			event.clientX < rect.left ||
-			event.clientX > rect.right ||
-			event.clientY < rect.top ||
-			event.clientY > rect.bottom
-		);
+	const isOutside = (e) => {
+		const r = card.getBoundingClientRect();
+		return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
 	};
 
 	const openDialog = () => {
 		if (dialog.open) return;
-		hideTouchTips();
-		isClosing = false;
+		clearTouchTips();
+		closing = false;
 		dialog.showModal();
 		void card.offsetWidth;
 		dialog.setAttribute('data-visible', '');
+		setBarTint(true);
 	};
 
 	const closeDialog = async () => {
-		if (!dialog.open || isClosing) return;
-		isClosing = true;
+		if (!dialog.open || closing) return;
+		closing = true;
 		dialog.removeAttribute('data-visible');
+		setBarTint(false);
 
-		const animations = dialog.getAnimations({ subtree: true });
-		if (animations.length > 0) {
+		const anims = dialog.getAnimations({ subtree: true });
+		if (anims.length) {
 			await Promise.race([
-				Promise.allSettled(animations.map((anim) => anim.finished)),
-				new Promise((resolve) => setTimeout(resolve, 320)),
+				Promise.allSettled(anims.map((a) => a.finished)),
+				new Promise((r) => setTimeout(r, 320)),
 			]);
 		}
 
 		dialog.close();
 		dialog.returnValue = '';
-		isClosing = false;
+		closing = false;
 	};
 
-	openBtn?.addEventListener('click', openDialog);
-	closeBtn?.addEventListener('click', closeDialog);
+	document.getElementById('btn-about')?.addEventListener('click', openDialog);
+	document.getElementById('modal-close-btn')?.addEventListener('click', closeDialog);
 
-	dialog.addEventListener('cancel', (event) => {
-		if (event.cancelable) {
-			event.preventDefault();
+	dialog.addEventListener('cancel', (e) => {
+		if (e.cancelable) {
+			e.preventDefault();
 			closeDialog();
 		} else {
 			dialog.removeAttribute('data-visible');
+			setBarTint(false);
 		}
 	});
 
 	dialog.addEventListener('close', () => {
 		dialog.removeAttribute('data-visible');
 		dialog.returnValue = '';
-		isClosing = false;
+		setBarTint(false);
+		closing = false;
 	});
 
-	dialog.addEventListener('pointerdown', (event) => {
-		pressedOutside = event.target === dialog && isOutsideCard(event);
+	dialog.addEventListener('pointerdown', (e) => {
+		pressedOutside = e.target === dialog && isOutside(e);
 	});
 
-	dialog.addEventListener('pointerup', (event) => {
-		if (pressedOutside && event.target === dialog && isOutsideCard(event)) {
-			closeDialog();
-		}
+	dialog.addEventListener('pointerup', (e) => {
+		if (pressedOutside && e.target === dialog && isOutside(e)) closeDialog();
 		pressedOutside = false;
 	});
 
 	dialog.addEventListener(
 		'touchmove',
-		(event) => {
+		(e) => {
 			if (
 				cardBody instanceof HTMLElement &&
-				event.target instanceof Node &&
-				cardBody.contains(event.target) &&
+				e.target instanceof Node &&
+				cardBody.contains(e.target) &&
 				cardBody.scrollHeight > cardBody.clientHeight
 			) {
 				return;
 			}
-			if (event.cancelable) {
-				event.preventDefault();
-			}
+			if (e.cancelable) e.preventDefault();
 		},
 		{ passive: false },
 	);
