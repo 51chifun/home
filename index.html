@@ -3,7 +3,11 @@
 
 <head>
 	<meta charset="utf-8" />
-	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+	<meta name="theme-color" content="#348cb2" />
+	<meta name="mobile-web-app-capable" content="yes" />
+	<meta name="apple-mobile-web-app-capable" content="yes" />
+	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 	<meta name="referrer" content="strict-origin-when-cross-origin" />
 	<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />
 	<title>51chifun - 个人主页</title>
@@ -11,16 +15,12 @@
 	<meta name="keywords" content="51chifun,个人主页" />
 	<link rel="icon" href="assets/favicon.ico" type="image/x-icon" />
 	<link rel="preload" href="assets/css/images/bg.avif" as="image" type="image/avif" fetchpriority="high" />
+	<link rel="preload" href="assets/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin />
+	<link rel="preload" href="assets/webfonts/fa-brands-400.woff2" as="font" type="font/woff2" crossorigin />
 	<link rel="preconnect" href="https://fonts.googleapis.com" />
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 	<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&display=swap" rel="stylesheet" />
-	<link
-		rel="stylesheet"
-		href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
-		integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg=="
-		crossorigin="anonymous"
-		referrerpolicy="no-referrer"
-	/>
+	<link rel="stylesheet" href="assets/css/webicons.css" />
 	<link rel="stylesheet" href="assets/css/main.css" />
 	<noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
 </head>
@@ -70,7 +70,7 @@
 						</li>
 						<li class="nav-item">
 							<a
-								href="mailto:blog51chifun@icloud.com"
+								href="mailto:admin@51chifun.de"
 								class="nav-action"
 							>
 								<i class="fa-solid fa-envelope" aria-hidden="true"></i>
@@ -126,122 +126,73 @@
 		</div>
 	</dialog>
 
+	<!-- Browser & Capability Dispatcher:
+	     Detects legacy vs modern Firefox/Gecko vs modern Chrome/Chromium and loads only the matching bundle -->
 	<script type="module">
-		const wrapper = document.getElementById('wrapper');
-		const dialog = document.getElementById('about-modal');
-		const card = dialog?.querySelector('.glass-card');
-		const openBtn = document.getElementById('btn-about');
-		const closeBtn = document.getElementById('modal-close-btn');
-
-		/* WCAG 1.4.13: Allow dismissing hover/focus tooltips with Escape */
-		for (const item of document.querySelectorAll('.nav-item')) {
-			const resetDismiss = () => item.removeAttribute('data-tip-dismissed');
-			item.addEventListener('pointerleave', resetDismiss);
-			item.addEventListener('focusout', resetDismiss);
+		function loadBundle(modulePath) {
+			if (window.location.protocol !== 'file:') {
+				import(modulePath).catch(() => {
+					const s = document.createElement('script');
+					s.src = modulePath;
+					s.defer = true;
+					document.head.appendChild(s);
+				});
+			} else {
+				const s = document.createElement('script');
+				s.src = modulePath;
+				s.defer = true;
+				document.head.appendChild(s);
+			}
 		}
 
-		document.addEventListener('keydown', (event) => {
-			if (event.key !== 'Escape' || dialog?.hasAttribute('open')) return;
-			for (const item of document.querySelectorAll('.nav-item:hover, .nav-item:focus-within')) {
-				item.setAttribute('data-tip-dismissed', '');
+		const isLegacyBrowser =
+			typeof HTMLDialogElement === 'undefined' ||
+			typeof HTMLDialogElement.prototype.showModal !== 'function' ||
+			typeof Element.prototype.getAnimations !== 'function' ||
+			!('inert' in HTMLElement.prototype) ||
+			!window.CSS?.supports?.('selector(:has(*))');
+
+		if (isLegacyBrowser) {
+			document.documentElement.dataset.runtime = 'legacy';
+			loadBundle('./assets/js/legacy-fallback.js');
+		} else {
+			const ua = navigator.userAgent || '';
+			const uaBrands = navigator.userAgentData?.brands ?? [];
+			/* -webkit-touch-callout is exclusive to iOS/iPadOS WebKit (all iOS browsers use WebKit) */
+			const isIOSWebKit = Boolean(window.CSS?.supports?.('-webkit-touch-callout: none'));
+			const isGecko =
+				!isIOSWebKit &&
+				(Boolean(window.CSS?.supports?.('-moz-appearance: none')) ||
+					(/Firefox|Gecko\//i.test(ua) && !/like Gecko/i.test(ua)));
+			const isChromium =
+				!isIOSWebKit &&
+				!isGecko &&
+				(uaBrands.some((b) => /Chrom(e|ium)|Google Chrome|Microsoft Edge/i.test(b.brand)) ||
+					'chrome' in window);
+			const isSafariWebKit =
+				isIOSWebKit ||
+				(!isGecko &&
+					!isChromium &&
+					/Safari/i.test(ua) &&
+					/Apple/i.test(navigator.vendor || ''));
+
+			if (isGecko) {
+				document.documentElement.dataset.runtime = 'firefox';
+				loadBundle('./assets/js/firefox-experimental.js');
+			} else if (isChromium) {
+				document.documentElement.dataset.runtime = 'chrome';
+				loadBundle('./assets/js/chrome-experimental.js');
+			} else if (isSafariWebKit) {
+				document.documentElement.dataset.runtime = 'safari';
+				loadBundle('./assets/js/safari-experimental.js');
+			} else {
+				document.documentElement.dataset.runtime = 'modern';
+				loadBundle('./assets/js/safari-experimental.js');
 			}
-		});
-
-		if (dialog instanceof HTMLElement && card instanceof HTMLElement) {
-			const hasNativeModal = typeof dialog.showModal === 'function';
-			let isClosing = false;
-			let pressedOutside = false;
-
-			const isOutsideCard = (event) => {
-				const rect = card.getBoundingClientRect();
-				return (
-					event.clientX < rect.left ||
-					event.clientX > rect.right ||
-					event.clientY < rect.top ||
-					event.clientY > rect.bottom
-				);
-			};
-
-			const openDialog = () => {
-				if (dialog.hasAttribute('open')) return;
-				isClosing = false;
-				if (hasNativeModal) {
-					dialog.showModal();
-				} else {
-					dialog.setAttribute('open', '');
-					dialog.setAttribute('role', 'dialog');
-					dialog.setAttribute('aria-modal', 'true');
-					wrapper?.setAttribute('inert', '');
-					closeBtn?.focus();
-				}
-				void card.offsetWidth;
-				dialog.setAttribute('data-visible', '');
-			};
-
-			const closeDialog = async () => {
-				if (!dialog.hasAttribute('open') || isClosing) return;
-				isClosing = true;
-				dialog.removeAttribute('data-visible');
-
-				const animations = typeof dialog.getAnimations === 'function'
-					? dialog.getAnimations({ subtree: true })
-					: [];
-				if (animations.length > 0) {
-					await Promise.race([
-						Promise.allSettled(animations.map((anim) => anim.finished)),
-						new Promise((resolve) => setTimeout(resolve, 350)),
-					]);
-				}
-
-				if (hasNativeModal) {
-					dialog.close();
-					dialog.returnValue = '';
-				} else {
-					dialog.removeAttribute('open');
-					wrapper?.removeAttribute('inert');
-					openBtn?.focus();
-				}
-				isClosing = false;
-			};
-
-			openBtn?.addEventListener('click', openDialog);
-			closeBtn?.addEventListener('click', closeDialog);
-
-			dialog.addEventListener('cancel', (event) => {
-				if (event.cancelable) {
-					event.preventDefault();
-					closeDialog();
-				} else {
-					dialog.removeAttribute('data-visible');
-				}
-			});
-
-			dialog.addEventListener('close', () => {
-				dialog.removeAttribute('data-visible');
-				if ('returnValue' in dialog) dialog.returnValue = '';
-				isClosing = false;
-			});
-
-			if (!hasNativeModal) {
-				document.addEventListener('keydown', (event) => {
-					if (event.key === 'Escape' && dialog.hasAttribute('open')) {
-						closeDialog();
-					}
-				});
-			}
-
-			dialog.addEventListener('pointerdown', (event) => {
-				pressedOutside = event.target === dialog && isOutsideCard(event);
-			});
-
-			dialog.addEventListener('pointerup', (event) => {
-				if (pressedOutside && event.target === dialog && isOutsideCard(event)) {
-					closeDialog();
-				}
-				pressedOutside = false;
-			});
 		}
 	</script>
+	<!-- Pre-ES6 / nomodule browsers automatically fall back to the ES5 legacy script -->
+	<script nomodule defer src="assets/js/legacy-fallback.js"></script>
 </body>
 
 </html>
